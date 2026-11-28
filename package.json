@@ -1,0 +1,27 @@
+{
+  "name": "community-bridge-assistance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.14.1 <25"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/src/server.js",
+    "reset": "node dist/src/reset.js",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "demo": "node dist/src/demo.js",
+    "schemas": "node dist/src/schemas.js",
+    "format:check": "prettier --check src tests package.json tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "prettier": "3.7.3",
+    "typescript": "5.9.3"
+  }
+}

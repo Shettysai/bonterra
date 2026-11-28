@@ -1,0 +1,22 @@
+
+> community-bridge-assistance@1.0.0 reset
+> node dist/src/reset.js --db ./assistance.sqlite3
+
+(node:26867) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Seeded synthetic fixtures in ./assistance.sqlite3
+
+> community-bridge-assistance@1.0.0 demo
+> node dist/src/demo.js --db ./assistance.sqlite3
+
+(node:26898) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Discovered tools: list_participants, list_funds, create_request, decide_request, record_payment, get_request, list_requests, funding_summary
+Created: {"id":"5c9e66fe-1a7d-41bb-a94b-8d2c5a21810a","nonprofit_id":"bridge","participant_id":"bridge-p1","fund_id":"bridge-general","creator_id":"bridge-cw","purpose":"Rent","amount_cents":30000,"state":"Pending","operation_key":"1b872979-bf55-4030-9395-abe9ebef5505","created_at":"2026-11-25T12:50:15.673Z"}
+(node:26900) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Approved: {"id":"5c9e66fe-1a7d-41bb-a94b-8d2c5a21810a","nonprofit_id":"bridge","participant_id":"bridge-p1","fund_id":"bridge-general","creator_id":"bridge-cw","purpose":"Rent","amount_cents":30000,"state":"Approved","operation_key":"1b872979-bf55-4030-9395-abe9ebef5505","created_at":"2026-11-25T12:50:15.673Z"}
+(node:26903) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Paid: {"request":{"id":"5c9e66fe-1a7d-41bb-a94b-8d2c5a21810a","nonprofit_id":"bridge","participant_id":"bridge-p1","fund_id":"bridge-general","creator_id":"bridge-cw","purpose":"Rent","amount_cents":30000,"state":"Paid","operation_key":"1b872979-bf55-4030-9395-abe9ebef5505","created_at":"2026-11-25T12:50:15.673Z"},"payment":{"id":"045513d2-5dcb-48cc-9f5e-ad1b5ba9929a","request_id":"5c9e66fe-1a7d-41bb-a94b-8d2c5a21810a","nonprofit_id":"bridge","recorded_by":"bridge-fin","paid_at":"2026-11-25T12:50:15.988Z"}}
+Final summary: {"id":"bridge-general","nonprofit_id":"bridge","name":"Emergency Assistance","allocation_cents":1000000,"currency":"USD","committed_cents":0,"paid_cents":30000,"available_cents":970000}

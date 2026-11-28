@@ -1,0 +1,83 @@
+
+> community-bridge-assistance@1.0.0 test
+> npm run build && node --test dist/tests/*.test.js
+
+
+> community-bridge-assistance@1.0.0 build
+> tsc
+
+(node:30885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R4,R6: synchronized independent connections cannot overspend; loser can reject next (122.716875ms)
+(node:30885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R5,R6: concurrent payments return one identical persistent payment (92.809959ms)
+(node:30885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R3,R4,R6: concurrent same-key creation and repeated approvals have one effect (163.446125ms)
+(node:30886) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R3,R7: purpose NUL validation agrees with storage; valid next request runs (18.779375ms)
+✔ R7: saved tool contracts match every discoverable schema and permission description (5.565833ms)
+✔ R4–R6: exact exhaustion, one-cent refusal, and isolated fund/nonprofit balances (22.350667ms)
+✔ R1,R3,R7: all persisted text and lookup IDs reject lossy encodings; Unicode retries round-trip (20.379833ms)
+(node:30887) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30896) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30898) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30899) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30900) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R1–R7: real stdio SDK lifecycle, discovered schemas, roles, retry and final balance (722.078334ms)
+✔ R1,R7: launched server rejects missing/unknown identity without protocol stdout (338.153375ms)
+(node:30888) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R1,R2: all roles read own records and every foreign ID is indistinguishable from absent (29.751459ms)
+✔ R1,R3–R5: every role restriction and cross-nonprofit mutation preserves business state (26.753375ms)
+(node:30889) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R7: reset entry point is explicit and repeatable; normal reconnect preserves records (124.463792ms)
+(node:30890) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R3–R6: exact accounting, immutable creation and every retry path (27.687375ms)
+✔ R4–R6: insufficient funding and rejection roll back; next valid operations run (18.560083ms)
+✔ R6: a failure between payment insert and state update rolls both back, then retry succeeds (20.818208ms)
+✔ R1,R7: fail closed identities and missing database, no automatic initialization (15.221375ms)
+✔ R3,R7: strict input validation leaves no requests; valid next call succeeds (18.833125ms)
+(node:30891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R4–R6 state matrix: Pending + approve → Approved (21.627958ms)
+✔ R4–R6 state matrix: Pending + reject → Rejected (16.225292ms)
+✔ R4–R6 state matrix: Pending + pay → INVALID_STATE (17.233708ms)
+✔ R4–R6 state matrix: Approved + approve → Approved (18.337333ms)
+✔ R4–R6 state matrix: Approved + reject → INVALID_STATE (17.046542ms)
+✔ R4–R6 state matrix: Approved + pay → Paid (17.146375ms)
+✔ R4–R6 state matrix: Rejected + approve → INVALID_STATE (12.193875ms)
+✔ R4–R6 state matrix: Rejected + reject → Rejected (12.29475ms)
+✔ R4–R6 state matrix: Rejected + pay → INVALID_STATE (12.0595ms)
+✔ R4–R6 state matrix: Paid + approve → Paid (15.503042ms)
+✔ R4–R6 state matrix: Paid + reject → INVALID_STATE (13.403875ms)
+✔ R4–R6 state matrix: Paid + pay → Paid (12.24125ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1340.682083
