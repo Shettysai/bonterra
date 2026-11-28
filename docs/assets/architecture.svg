@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 370" width="800" height="370" role="img" aria-labelledby="title desc">
+  <title id="title">Community Bridge emergency assistance: architecture and trust boundary</title>
+  <desc id="desc">An MCP client sends tool arguments over stdio to a local MCP server. The arguments are untrusted. The server lists eight tools with schemas, validates input with strict Zod schemas and returns an ok, data, error envelope. A trusted launcher sets ASSISTANCE_IDENTITY. The domain service resolves that identity to stored staff, checks role and nonprofit, runs nonprofit-scoped SQL and wraps writes in BEGIN IMMEDIATE transactions. The SQLite file enforces composite ownership foreign keys and one payment per request, and balances are derived from request states. Only the explicit reset command replaces data. Startup never seeds. Stdout carries MCP messages only.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#57606A"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+      .title { font-size: 25px; font-weight: 700; }
+      .lead { font-size: 15px; }
+      .head { font-size: 16px; font-weight: 700; }
+      .b { font-weight: 700; }
+      .s11 { font-size: 11px; }
+      .s12 { font-size: 12px; }
+      .s13 { font-size: 13px; }
+      .ink { fill: #1F2328; }
+      .muted { fill: #57606A; }
+      .soft { fill: #424A53; }
+      .blue { fill: #0550AE; }
+      .purple { fill: #6639BA; }
+      .amber { fill: #7D4E00; }
+      .green { fill: #116329; }
+      .flow { stroke: #57606A; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="799" height="369" rx="12" fill="#FFFFFF" stroke="#D0D7DE"/>
+
+  <!-- Header -->
+  <text x="32" y="50" class="sans title ink">Community Bridge emergency assistance</text>
+  <text x="32" y="78" class="sans lead soft">Headless MCP server for nonprofit assistance funding. Synthetic data, simulated payments.</text>
+  <text x="32" y="102" class="mono s13 muted">TypeScript · Node 24.14.1 · MCP SDK 1.32.2 · Zod 4.6.7 · node:sqlite · stdio</text>
+  <line x1="32" y1="118" x2="768" y2="118" stroke="#D0D7DE"/>
+
+  <!-- Trusted local host boundary -->
+  <rect x="216" y="128" width="568" height="202" rx="10" fill="#F6F8FA" stroke="#8C959F" stroke-dasharray="6 5"/>
+  <text x="230" y="152" class="sans s13 muted">Trusted local host</text>
+  <text x="230" y="170" class="sans s13 muted">(filesystem and launcher)</text>
+
+  <!-- Launcher and reset -->
+  <rect x="422" y="138" width="152" height="48" rx="8" fill="#FBEFFF" stroke="#8250DF" stroke-width="1.5"/>
+  <text x="498" y="157" text-anchor="middle" class="sans s13 b purple">Trusted launcher</text>
+  <text x="498" y="176" text-anchor="middle" class="mono s12 purple">ASSISTANCE_IDENTITY</text>
+
+  <rect x="618" y="138" width="152" height="48" rx="8" fill="#FFF8C5" stroke="#9A6700" stroke-width="1.5"/>
+  <text x="694" y="157" text-anchor="middle" class="sans s13 b amber">Explicit reset only</text>
+  <text x="694" y="176" text-anchor="middle" class="mono s12 amber">npm run reset</text>
+
+  <line x1="498" y1="186" x2="498" y2="206" class="flow" marker-end="url(#arrow)"/>
+  <line x1="694" y1="186" x2="694" y2="206" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- Main components -->
+  <rect x="30" y="208" width="152" height="110" rx="8" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5"/>
+  <text x="106" y="234" text-anchor="middle" class="sans head ink">MCP client</text>
+  <text x="106" y="258" text-anchor="middle" class="sans s13 ink">demo or desktop app</text>
+  <text x="106" y="280" text-anchor="middle" class="sans s13 ink">discovers tools</text>
+  <text x="106" y="302" text-anchor="middle" class="sans s13 ink">sends arguments</text>
+
+  <rect x="226" y="208" width="152" height="110" rx="8" fill="#FFFFFF" stroke="#0969DA" stroke-width="1.5"/>
+  <text x="302" y="234" text-anchor="middle" class="sans head blue">MCP server</text>
+  <text x="302" y="258" text-anchor="middle" class="sans s13 ink">8 tools + schemas</text>
+  <text x="302" y="280" text-anchor="middle" class="sans s13 ink">strict Zod input</text>
+  <text x="302" y="302" text-anchor="middle" class="mono s13 ink">{ok,data,error}</text>
+
+  <rect x="422" y="208" width="152" height="110" rx="8" fill="#FFFFFF" stroke="#8250DF" stroke-width="1.5"/>
+  <text x="498" y="234" text-anchor="middle" class="sans head purple">Domain service</text>
+  <text x="498" y="258" text-anchor="middle" class="sans s13 ink">staff role check</text>
+  <text x="498" y="280" text-anchor="middle" class="sans s13 ink">nonprofit-scoped SQL</text>
+  <text x="498" y="302" text-anchor="middle" class="mono s13 ink">BEGIN IMMEDIATE</text>
+
+  <rect x="618" y="208" width="152" height="110" rx="8" fill="#FFFFFF" stroke="#1A7F37" stroke-width="1.5"/>
+  <text x="694" y="234" text-anchor="middle" class="sans head green">SQLite file</text>
+  <text x="694" y="258" text-anchor="middle" class="sans s13 ink">composite owner FKs</text>
+  <text x="694" y="280" text-anchor="middle" class="sans s13 ink">1 payment / request</text>
+  <text x="694" y="302" text-anchor="middle" class="sans s13 ink">derived balances</text>
+
+  <!-- Flows -->
+  <line x1="182" y1="268" x2="224" y2="268" class="flow" marker-end="url(#arrow)"/>
+  <text x="198" y="258" text-anchor="middle" class="mono s11 muted">stdio</text>
+  <line x1="378" y1="268" x2="420" y2="268" class="flow" marker-end="url(#arrow)"/>
+  <line x1="574" y1="268" x2="616" y2="268" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- Rules -->
+  <text x="30" y="352" class="sans s13 muted">Arguments never set identity, role or nonprofit.</text>
+  <text x="422" y="352" class="sans s13 muted">Startup never seeds. Stdout is MCP only.</text>
+</svg>
