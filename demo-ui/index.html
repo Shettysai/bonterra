@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assistance Dashboard</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#121a30;--muted:#69728a;--line:#e4e7ef;--soft:#f0f2f7;
+--blue:#2f5bea;--green:#17a06a;--amber:#e8950f;--teal:#0b7a93;--red:#dc3d43;--purple:#8a3ffc;--acc:var(--blue);
+--shadow:0 1px 3px rgba(18,26,48,.05),0 8px 24px rgba(18,26,48,.06);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#141b2e;--ink:#eaeef8;--muted:#99a3bb;--line:#263049;--soft:#1b2338;--shadow:none;color-scheme:dark}}
+body[data-np=harbor]{--acc:var(--purple)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 12px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:wait}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line)}
+h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.top{padding:12px 22px 14px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:16px;margin:0}
+.row1{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.row2{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+.pick{display:flex;flex-direction:column;gap:5px}
+.plabel{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{display:flex;align-items:center;gap:9px;padding:7px 12px 7px 9px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);text-align:left;transition:.15s}
+.opt .oi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;background:var(--soft)}
+.opt b{display:block;font-size:13px}
+.opt small{display:block;font-size:11px;color:var(--muted)}
+.opt.on{border-color:var(--oc);background:color-mix(in srgb,var(--oc) 10%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--oc) 18%,transparent)}
+.opt.on .oi{background:var(--oc)}
+.arrow{align-self:flex-end;padding-bottom:13px;font-size:18px;font-weight:800;color:var(--muted)}
+.idcard{align-self:flex-end;display:flex;align-items:center;gap:11px;padding:8px 14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.idcard .face{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--acc)}
+.idcard b{display:block;font-size:14px}
+.idcard small{font-size:11.5px;color:var(--muted)}
+@media (max-width:900px){.arrow{display:none}.idcard{margin-left:0}}
+.top a{font-size:12px;color:var(--muted)}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px}
+.seg button.on{background:var(--acc);color:#fff;font-weight:600}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--soft)}
+.who b{display:block;font-size:13px}.who small{color:var(--muted);font-size:12px}
+.can{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;padding:18px 22px;align-items:start}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.funds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.fund{padding:16px 18px}
+.fund .h{display:flex;justify-content:space-between;align-items:baseline}
+.fund .name{font-weight:700}
+.big{font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--green);margin:6px 0 2px}
+.delta{font-size:12px;font-weight:800;margin-left:6px;color:var(--red)}
+.delta.up{color:var(--green)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:10px 0 8px}
+.bar i{height:100%;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend b{color:var(--ink)}
+.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.reqs{padding:16px 18px}
+.bar2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:6px 10px;border-radius:8px;color:var(--muted);font-weight:600}
+.tabs button.on{background:var(--soft);color:var(--ink)}
+.tabs .n{font-size:11px;margin-left:4px;padding:0 6px;border-radius:9px;background:var(--line)}
+.spacer{flex:1}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.flash td{animation:fl 1.4s}
+@keyframes fl{0%{background:color-mix(in srgb,var(--acc) 18%,transparent)}100%{background:transparent}}
+.amt{font-weight:800;font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.acts button{padding:4px 10px;font-size:12px}
+.acts button.lock{border-style:dashed;color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.newform{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end;padding:12px;border-radius:12px;background:var(--soft);margin-bottom:12px}
+.newform label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important}
+.try{padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.try h3{margin-right:6px}
+.console{position:sticky;top:150px;display:flex;flex-direction:column;height:calc(100vh - 170px);min-height:320px}
+.chead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.io2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:800px){.io2{grid-template-columns:1fr}}
+.io2 pre{max-height:380px}
+.last{padding:16px 18px}
+.verdict{display:flex;align-items:center;gap:10px;margin:10px 0}
+.ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.verdict b{display:block;font-size:15px}
+.verdict span{font-size:12.5px;color:var(--muted)}
+.lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:8px 0 3px;font-weight:700}
+pre{margin:0;padding:9px;border-radius:9px;background:var(--soft);font-size:11.5px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.hist{overflow-y:auto;flex:1;padding:8px 10px}
+.h .n{font:11px ui-monospace,Menlo,monospace;color:var(--muted);min-width:22px}
+.h{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.h:hover{background:var(--soft)}
+.h.sel{background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:inset 3px 0 0 var(--acc)}
+.h .t{font:600 12px ui-monospace,Menlo,monospace;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h .i{font:11px ui-monospace,Menlo,monospace;color:var(--muted)}
+.pill{font-size:10.5px;font-weight:800;color:#fff;padding:2px 7px;border-radius:6px}
+.link{background:none;border:1px solid var(--line);color:var(--blue);font-weight:600}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:20}
+.live{font-size:12px;font-weight:600;color:var(--green);padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--green) 12%,transparent);cursor:help}
+.path{display:flex;align-items:stretch;gap:4px;margin:10px 0 4px;flex-wrap:wrap}
+.path span{flex:1;min-width:70px;padding:6px 7px;border-radius:9px;background:var(--soft);font-size:11.5px;font-weight:700;text-align:center}
+.path span small{display:block;font:500 10.5px ui-monospace,Menlo,monospace;color:var(--muted);margin-top:2px}
+.path i{align-self:center;font-style:normal;color:var(--muted)}
+.path span.hot{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.toastmsg{padding:9px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px}
+
+/* compact layout */
+.top{padding:8px 22px 10px!important}
+.row1{margin-bottom:6px!important}
+.opt{padding:4px 10px 4px 6px!important;border-radius:10px!important}
+.opt .oi{width:24px!important;height:24px!important;font-size:14px!important;border-radius:7px!important}
+.opt b{font-size:12.5px!important}.opt small{font-size:10.5px!important}
+.idcard{padding:5px 12px!important}.idcard .face{width:30px!important;height:30px!important;font-size:16px!important}
+.arrow{padding-bottom:7px!important}
+.grid{padding:12px 22px!important;gap:12px!important}
+.col{gap:12px!important}
+.fund{padding:10px 14px!important}
+.big{font-size:22px!important;margin:2px 0!important}
+.bar{height:7px!important;margin:6px 0 5px!important}
+.reqs{padding:10px 14px!important}
+.bar2{margin-bottom:6px!important}
+th{padding:5px 8px!important}td{padding:5px 8px!important}
+.tablewrap{max-height:180px;overflow:auto}
+.tablewrap thead th{position:sticky;top:0;background:var(--card)}
+.last{padding:12px 16px!important}
+.verdict{margin:6px 0!important}
+.io2 pre{max-height:none!important}
+.vrow{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-bottom:6px}
+.vrow .path{flex:1;min-width:420px;margin:0!important}
+.vrow .verdict{margin:0!important}
+.tablewrap{max-height:150px!important}
+.console{top:118px!important;height:calc(100vh - 132px)!important}
+.try{padding:10px 14px!important}
+
+/* one-row header */
+.top{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 18px!important}
+.row1,.row2{display:contents!important}
+.top h1{order:0;font-size:15px;margin-right:6px!important}
+.pick,.arrow,.idcard{order:1}
+.row1 .spacer{order:2;flex:1}
+.row1 > :not(h1):not(.spacer){order:3}
+.plabel{display:none}
+.arrow{padding:0!important;align-self:center!important}
+.idcard{align-self:center!important}
+.idcard small:first-child{display:none}
+/* slim fund cards: name + amount, then bar + legend */
+.fund{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"name amt" "bar leg";column-gap:14px;row-gap:5px;align-items:center;padding:8px 14px!important}
+.fund .h{grid-area:name}.fund .h .mono{display:none}
+.fund .big{grid-area:amt;font-size:19px!important;margin:0!important;text-align:right}
+.fund .big .muted{font-size:11.5px!important}
+.fund .bar{grid-area:bar;margin:0!important}
+.fund .legend{grid-area:leg;font-size:11px;gap:10px}
+.console{top:64px!important;height:calc(100vh - 78px)!important}
+
+/* single header row */
+.top{flex-wrap:nowrap!important;gap:8px!important}
+.top .opt small{display:none}
+.top .opt{padding:5px 10px!important}
+.idcard small{display:none}
+.idcard .face{width:26px!important;height:26px!important;font-size:14px!important}
+.idcard b{font-size:13px!important}
+.top h1{white-space:nowrap}
+
+/* Requests: slate graphite theme, neutral and low contrast */
+.card.reqs{--card:#1c1f26;--ink:#f1f3f7;--muted:#9aa1ad;--line:#2c313b;--soft:#252932;color-scheme:dark;background:#1c1f26;color:#f1f3f7;border:1px solid #2c313b;border-left:4px solid #6b7280}
+.card.reqs h3{color:#d1d5db}
+.card.reqs thead th{background:#23272f!important;color:#aab1bd;border-bottom:1px solid #353a45}
+.card.reqs tbody td{border-bottom:1px solid #2a2e37}
+.card.reqs tbody tr:nth-child(even) td{background:#20242b}
+.card.reqs tbody tr:hover td{background:#2a2f39}
+/* Call detail: terminal theme, dark in both colour schemes */
+.card.last{background:#0d1117;border-color:#30363d;color:#e6edf3;--muted:#8b949e;--soft:#161b22;--line:#30363d}
+.card.last h3,.card.last .lbl{color:#7ee787;font-family:ui-monospace,Menlo,monospace}
+.card.last pre{background:#010409;border:1px solid #30363d;color:#c9d1d9;font-family:ui-monospace,Menlo,monospace}
+.card.last .path span{background:#161b22;color:#e6edf3}
+.card.last .path span.hot{background:color-mix(in srgb,var(--acc) 30%,#161b22)}
+.jk{color:#79c0ff}.js{color:#7ee787}.jn{color:#ffa657}.jl{color:#ff7b72}
+
+/* Retry pay: amber dashed so it reads as a safe retry, not a new payment */
+button[data-retry]{color:#fbbf24!important;border:1px dashed #b7791f!important;background:rgba(251,191,36,.08)!important}
+button[data-retry]:hover{background:rgba(251,191,36,.18)!important}
+</style>
+</head>
+<body data-np="bridge">
+<header class="top">
+  <div class="row1">
+    <h1>Dashboard</h1>
+    <span class="spacer"></span>
+    <span class="live" id="live" title="">● <span id="live-n">0</span> servers</span>
+    <a href="/tools">Tools</a>
+    <a href="/story">Story</a>
+    <button id="reset" title="Wipe the demo database and reseed both nonprofits">↺ Reset data</button>
+  </div>
+  <div class="row2">
+    <div class="pick"><div class="plabel">1 · Nonprofit</div><div class="opts" id="np"></div></div>
+    <div class="arrow">+</div>
+    <div class="pick"><div class="plabel">2 · Role</div><div class="opts" id="role"></div></div>
+    <div class="arrow">=</div>
+    <div class="idcard" id="who"></div>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="col">
+    <div class="funds" id="funds"></div>
+
+    <div class="card reqs">
+      <div class="bar2">
+        <h3>Requests</h3>
+        <div class="tabs" id="tabs"></div>
+        <span class="spacer"></span>
+        <button class="pri" id="new-btn">+ New request</button>
+      </div>
+      <form class="newform" id="newform" hidden>
+        <label>Participant<select id="f-part"></select></label>
+        <label>Fund<select id="f-fund"></select></label>
+        <label>Purpose<input id="f-purpose" value="Rent"></label>
+        <label>Amount (USD)<input id="f-amt" value="300" inputmode="decimal"></label>
+        <label class="chk"><input type="checkbox" id="f-reuse"> Reuse last key</label>
+        <button class="pri" type="submit">Create</button>
+      </form>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Amount</th><th>Purpose</th><th>Participant</th><th>Fund</th><th>Status</th><th>By</th><th style="text-align:right">Actions</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </div>
+
+
+    <div class="card last" id="last"><h3>Call detail</h3><p class="muted">Every action on this page is a real MCP tool call. Click any call on the right to see it here.</p></div>
+    <div class="card try">
+      <h3>Edge cases</h3>
+      <button id="t-race">⚡ Race two approvals</button>
+      <button id="t-peek">🏢 Read other nonprofit's request</button>
+      <button id="t-ghost">👤 Start as unknown identity</button>
+    </div>
+  </div>
+
+  <aside class="card console">
+    <div class="chead"><h3>MCP calls</h3><span class="muted" id="hist-n" style="font-size:12px"></span></div>
+    <div class="hist" id="hist"><p class="muted" style="padding:10px">No calls yet.</p></div>
+  </aside>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const usd = (c) => (c / 100).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: c % 100 ? 2 : 0 });
+const uid = () => crypto.randomUUID();
+
+const ROLES = {
+  cw: { label: "Case worker", face: "📝", can: "creates requests" },
+  pm: { label: "Manager", face: "✅", can: "approves or rejects" },
+  fin: { label: "Finance", face: "💳", can: "records payments" },
+};
+const NP = { bridge: "Community Bridge", harbor: "Harbor Help" };
+const STATES = ["Pending", "Approved", "Rejected", "Paid"];
+const COLOR = { Pending: "var(--muted)", Approved: "var(--amber)", Rejected: "var(--red)", Paid: "var(--teal)" };
+const WHY = {
+  FORBIDDEN: "This persona's role cannot do that. Nothing changed.",
+  NOT_FOUND: "Not in this nonprofit. Other nonprofits' records look the same as missing ones.",
+  CONFLICT: "Same operation key, different details. Refused.",
+  INVALID_STATE: "Not allowed from the current status. Nothing changed.",
+  INSUFFICIENT_FUNDS: "Not enough available money. Request stays Pending.",
+  SCHEMA_REJECTED: "Input failed the tool's schema. No business logic ran.",
+  STARTUP_REFUSED: "Unknown identity. The server refused to start.",
+  STORAGE_ERROR: "Result unknown. Retry with the same key.",
+};
+const OKWHY = {
+  create_request: (d) => `Created as Pending (${usd(d.amount_cents)}). No money reserved yet.`,
+  decide_request: (d) => d.state === "Approved" ? "Approved. Full amount reserved." : d.state === "Rejected" ? "Rejected. Fund unchanged." : `Already ${d.state}. No change.`,
+  record_payment: () => "Paid. Reserved money moved to paid. Available unchanged.",
+};
+
+const S = { np: "bridge", role: "cw", tab: "All", funds: [], reqs: [], all: [], parts: [], prevFund: {}, prevState: {}, lastKey: null, hist: [], sel: 0 };
+const me = () => `${S.np}-${S.role}`;
+
+function toast(t) { const el = document.createElement("div"); el.className = "toastmsg"; el.textContent = t; $("#toast").append(el); setTimeout(() => el.remove(), 2400); }
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  (j.calls || []).filter((c) => !c.sync).forEach(record);
+  return j;
+}
+async function refresh() {
+  const s = await api(`/api/state?np=${S.np}&as=${me()}`);
+  S.funds = s.funds; S.parts = s.participants; S.all = s.requests;
+  S.reqs = S.tab === "All" ? s.requests : s.requests.filter((r) => r.state === S.tab);
+  render();
+  liveServers();
+}
+async function liveServers() {
+  try {
+    const { servers } = await (await fetch("/api/servers")).json();
+    $("#live-n").textContent = servers.length;
+    $("#live").title = servers.map((x) => `${x.key.replace("#2", " (2nd)")}  pid ${x.pid}`).join("\n") || "None yet";
+  } catch {}
+}
+async function run(identity, tool, args) {
+  setBusy(true);
+  try { const j = await api("/api/call", { identity, tool, args }); await refresh(); return j.entry; }
+  catch (e) { toast(e.message); }
+  finally { setBusy(false); }
+}
+function setBusy(b) { document.querySelectorAll("button").forEach((x) => { if (!x.closest(".opts")) x.disabled = b; }); }
+
+function render() { renderTop(); renderFunds(); renderTabs(); renderRows(); renderForm(); }
+
+const NPS = { bridge: { icon: "🌉", sub: "Tenant A", c: "var(--blue)" }, harbor: { icon: "⚓", sub: "Tenant B", c: "var(--purple)" } };
+function renderTop() {
+  document.body.dataset.np = S.np;
+  $("#np").innerHTML = Object.entries(NPS).map(([k, n]) => `<button class="opt ${k === S.np ? "on" : ""}" data-v="${k}" style="--oc:${n.c}"><span class="oi">${n.icon}</span><span><b>${NP[k]}</b><small>${n.sub}</small></span></button>`).join("");
+  $("#role").innerHTML = Object.entries(ROLES).map(([k, r]) => `<button class="opt ${k === S.role ? "on" : ""}" data-v="${k}" style="--oc:var(--acc)"><span class="oi">${r.face}</span><span><b>${r.label}</b><small>${r.can}</small></span></button>`).join("");
+  const r = ROLES[S.role];
+  $("#who").innerHTML = `<div class="face">${r.face}</div><div><small>Acting as</small><b>${r.label} at ${NP[S.np]}</b><small class="mono" title="Set by the launcher. The server trusts only this.">ASSISTANCE_IDENTITY=${me()}</small></div>`;
+}
+
+function renderFunds() {
+  $("#funds").innerHTML = S.funds.map((f) => {
+    const p = S.prevFund[f.id] || f, w = (x) => (x / f.allocation_cents) * 100, d = f.available_cents - p.available_cents;
+    return `<div class="card fund"><div class="h"><span class="name">${esc(f.name)}</span><span class="mono muted">${esc(f.id)}</span></div>
+      <div class="big">${usd(f.available_cents)}${d ? `<span class="delta ${d > 0 ? "up" : ""}">${d > 0 ? "+" : "−"}${usd(Math.abs(d))}</span>` : ""} <span class="muted" style="font-size:13px;font-weight:500">available of ${usd(f.allocation_cents)}</span></div>
+      <div class="bar"><i data-w="${w(f.paid_cents)}" style="width:${w(p.paid_cents)}%;background:var(--teal)"></i><i data-w="${w(f.committed_cents)}" style="width:${w(p.committed_cents)}%;background:var(--amber)"></i><i data-w="${w(f.available_cents)}" style="width:${w(p.available_cents)}%;background:var(--green)"></i></div>
+      <div class="legend"><span><i class="sw" style="background:var(--amber)"></i>Reserved <b>${usd(f.committed_cents)}</b></span><span><i class="sw" style="background:var(--teal)"></i>Paid <b>${usd(f.paid_cents)}</b></span><span><i class="sw" style="background:var(--green)"></i>Available <b>${usd(f.available_cents)}</b></span></div></div>`;
+  }).join("");
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll("#funds .bar i").forEach((i) => (i.style.width = i.dataset.w + "%"))));
+  S.prevFund = Object.fromEntries(S.funds.map((f) => [f.id, f]));
+}
+
+function renderTabs() {
+  const n = (st) => (st === "All" ? S.all.length : S.all.filter((r) => r.state === st).length);
+  $("#tabs").innerHTML = ["All", ...STATES].map((t) => `<button data-v="${t}" class="${t === S.tab ? "on" : ""}">${t}<span class="n">${n(t)}</span></button>`).join("");
+}
+
+const partName = (id) => (S.parts.find((p) => p.id === id)?.name || id).replace(/^(Community Bridge|Harbor Help)\s+/, "");
+const fundName = (id) => S.funds.find((f) => f.id === id)?.name || id;
+function renderRows() {
+  const b = (act, id, label, need) => `<button data-act="${act}" data-id="${id}" class="${S.role === need ? "" : "lock"}" title="${S.role === need ? "" : "This persona can't. Click to see the server refuse."}">${S.role === need ? "" : "🔒 "}${label}</button>`;
+  const rows = [...S.reqs].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  $("#rows").innerHTML = rows.map((r) => {
+    const flash = (S.prevState[r.id] !== undefined && S.prevState[r.id] !== r.state) || (S.prevState[r.id] === undefined && S.seen);
+    const acts = r.state === "Pending" ? b("approve", r.id, "Approve", "pm") + b("reject", r.id, "Reject", "pm") + b("pay", r.id, "Pay", "fin")
+      : r.state === "Approved" ? b("pay", r.id, "Pay", "fin") + b("reject", r.id, "Reject", "pm")
+      : r.state === "Paid" ? b("pay", r.id, "↻ Retry pay", "fin").replace("<button ", "<button data-retry ").replace('title=""', 'title="Safe retry: returns the existing payment, never pays twice"') : b("approve", r.id, "Approve", "pm");
+    return `<tr class="${flash ? "flash" : ""}"><td class="amt">${usd(r.amount_cents)}</td><td>${esc(r.purpose)}</td><td>${esc(partName(r.participant_id))}</td><td>${esc(fundName(r.fund_id))}</td>
+      <td><span class="st" style="--c:${COLOR[r.state]}">${r.state}</span></td><td class="mono muted">${esc(r.creator_id)}</td><td><div class="acts">${acts}</div></td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="empty">No ${S.tab === "All" ? "" : S.tab + " "}requests. ${S.role === "cw" ? "Use + New request." : "Switch to Case worker to create one."}</td></tr>`;
+  S.prevState = Object.fromEntries(S.all.map((r) => [r.id, r.state]));
+  S.seen = true;
+}
+
+function renderForm() {
+  const keep = (sel, opts) => { const v = sel.value; sel.innerHTML = opts; if ([...sel.options].some((o) => o.value === v)) sel.value = v; };
+  keep($("#f-part"), S.parts.map((p) => `<option value="${esc(p.id)}">${esc(partName(p.id))}</option>`).join(""));
+  keep($("#f-fund"), S.funds.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join(""));
+}
+
+function record(e) { S.hist.unshift(e); S.hist.sort((x, y) => y.id - x.id); showCall(e); renderHist(); }
+function renderHist() {
+  $("#hist-n").textContent = `${S.hist.length} total`;
+  $("#hist").innerHTML = S.hist.map((e, i) =>
+    `<div class="h ${i === S.sel ? "sel" : ""}" data-i="${i}"><span class="n">#${e.id}</span><span class="pill" style="background:${e.ok ? "var(--green)" : "var(--red)"}">${e.ok ? "OK" : esc(e.code)}</span><span class="t">${esc(e.tool)}</span><span class="i">${esc(e.conn)}</span></div>`).join("");
+}
+function showCall(e) {
+  if (!e) return;
+  S.sel = S.hist.indexOf(e);
+  const why = e.ok ? (OKWHY[e.tool]?.(e.data || {}) || "Success.") : WHY[e.code] || e.message;
+  const callNp = e.identity.split("-")[0];
+  $("#last").innerHTML = `<h3>Call detail · #${e.id}</h3>
+    <div class="vrow"><div class="verdict"><div class="ic" style="background:${e.ok ? "var(--green)" : "var(--red)"}">${e.ok ? "✓" : "✕"}</div>
+      <div><b><span class="mono" style="font-size:14px">${esc(e.tool)}</span> ${e.ok ? "succeeded" : `→ ${esc(e.code)}`}</b><span>${esc(why)}</span></div></div>
+    <div class="muted" style="font-size:12px">as <span class="mono">${esc(e.conn)}</span> · ${e.ms} ms</div>
+    ${NP[callNp] && callNp !== S.np ? `<div style="margin-top:8px;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--amber) 15%,transparent);font-size:12.5px">This call ran in <b>${NP[callNp]}</b>. You are viewing ${NP[S.np]}. <button class="link" data-switch="${callNp}" style="padding:2px 8px;font-size:12px">Switch</button></div>` : ""}
+    <div class="path" title="The real route this call took">
+      <span>🖥️ Browser<small>this page</small></span><i>→</i>
+      <span>🔌 MCP client<small>SDK · stdio</small></span><i>→</i>
+      <span class="hot">⚙️ MCP server<small>${e.pid ? `pid ${e.pid}` : e.ok ? "" : "not started"} · ${esc(e.identity)}</small></span><i>→</i>
+      <span>🗄️ SQLite<small>${e.pid ? "transaction" : "untouched"}</small></span>
+    </div></div>
+    <div class="io2">
+      <div><div class="lbl">${e.jsonrpc ? "Input · JSON-RPC sent over stdio" : "Input"}</div><pre>${hl(JSON.stringify(e.jsonrpc || e.args, null, 2))}</pre></div>
+      <div><div class="lbl">Output · server reply</div><pre>${hl(JSON.stringify(e.raw, null, 2))}</pre></div>
+    </div>`;
+}
+
+// JSON syntax colours for the terminal-style call detail
+function hl(json) {
+  return esc(json ?? "").replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g,
+    (m, str, colon, lit, num) => str ? (colon ? `<span class="jk">${str}</span>${colon}` : `<span class="js">${str}</span>`)
+      : lit ? `<span class="jl">${lit}</span>` : `<span class="jn">${num}</span>`);
+}
+async function switchNp(np) {
+  S.np = np; S.prevFund = {}; S.prevState = {}; S.seen = false;
+  await refresh();
+  showCall(S.hist[S.sel] || S.hist[0]);
+}
+$("#np").onclick = (ev) => { const b = ev.target.closest("button"); if (b) switchNp(b.dataset.v); };
+$("#last").onclick = (ev) => { const b = ev.target.closest("[data-switch]"); if (b) switchNp(b.dataset.switch); };
+$("#role").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; S.role = b.dataset.v; render(); };
+$("#tabs").onclick = async (ev) => {
+  const b = ev.target.closest("button"); if (!b) return; S.tab = b.dataset.v;
+  if (S.tab !== "All") { const e = await run(me(), "list_requests", { state: S.tab }); if (e?.ok) { S.reqs = e.data.requests; renderTabs(); renderRows(); } }
+  else await refresh();
+};
+$("#rows").onclick = (ev) => {
+  const b = ev.target.closest("button[data-act]"); if (!b) return;
+  const id = b.dataset.id, a = b.dataset.act;
+  run(me(), a === "pay" ? "record_payment" : "decide_request", a === "pay" ? { request_id: id } : { request_id: id, decision: a });
+};
+$("#new-btn").onclick = () => ($("#newform").hidden = !$("#newform").hidden);
+$("#newform").onsubmit = (ev) => {
+  ev.preventDefault();
+  if (!$("#f-reuse").checked || !S.lastKey) S.lastKey = uid();
+  run(me(), "create_request", { participant_id: $("#f-part").value, fund_id: $("#f-fund").value, purpose: $("#f-purpose").value, amount_cents: Math.round(Number($("#f-amt").value) * 100), operation_key: S.lastKey });
+};
+$("#t-race").onclick = async () => {
+  setBusy(true);
+  try { const r = await api("/api/race", { np: S.np }); await refresh(); if (r.error) toast(r.error); else toast(`Race: ${r.lanes.filter((l) => l.ok).length} approved, ${r.lanes.filter((l) => !l.ok).length} refused. Available ${usd(r.after.available_cents)}.`); }
+  catch (e) { toast(e.message); } finally { setBusy(false); }
+};
+$("#t-peek").onclick = async () => {
+  const other = S.np === "bridge" ? "harbor" : "bridge";
+  const s = await (await fetch(`/api/state?np=${other}`)).json();
+  const target = s.requests[0]?.id;
+  if (target) await run(me(), "get_request", { request_id: target });
+  else toast(`${NP[other]} has no requests yet. Showing a made-up ID instead.`);
+  await run(me(), "get_request", { request_id: uid() });
+};
+$("#t-ghost").onclick = async () => { setBusy(true); try { await api("/api/probe", { identity: `${S.np}-admin` }); } catch (e) { toast(e.message); } finally { setBusy(false); } };
+$("#reset").onclick = async () => {
+  setBusy(true);
+  try { await api("/api/reset", {}); S.prevFund = {}; S.prevState = {}; S.seen = false; S.tab = "All"; S.lastKey = null; await refresh(); toast("Demo data reset: $10,000 and $500 funds for each nonprofit."); }
+  catch (e) { toast(e.message); } finally { setBusy(false); }
+};
+$("#hist").onclick = (ev) => { const h = ev.target.closest(".h"); if (!h) return; showCall(S.hist[Number(h.dataset.i)]); renderHist(); $("#last").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+
+(async () => { await api("/api/tools"); await refresh(); })();
+</script>
+</body>
+</html>

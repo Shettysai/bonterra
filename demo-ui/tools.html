@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tool Runner</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#141b30;--muted:#6b7389;--line:#e3e7f0;--soft:#eef1f7;
+--bridge:#2f5bea;--harbor:#8a3ffc;--acc:var(--bridge);
+--pending:#8a93a6;--approved:#e8950f;--rejected:#dc3d43;--paid:#0b8aa3;--avail:#17a06a;
+--shadow:0 1px 2px rgba(20,27,48,.05),0 10px 30px rgba(20,27,48,.07);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#141b2e;--ink:#eaeef8;--muted:#98a2ba;--line:#263049;--soft:#1c2439;--shadow:none;color-scheme:dark}}
+body[data-np=harbor]{--acc:var(--harbor)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;transition:transform .12s,border-color .15s}
+button:hover{border-color:var(--acc)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:wait}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0;width:100%}
+a{color:inherit;text-decoration:none}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* header: one row */
+.top{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line);white-space:nowrap}
+.brand{font-weight:800;font-size:16px}
+.npt,.who{display:flex;gap:6px}
+.npt button{border:2px solid transparent;background:var(--soft);font-weight:700;padding:6px 14px;color:var(--muted)}
+.npt button[data-v=bridge].on{background:var(--bridge);color:#fff}
+.npt button[data-v=harbor].on{background:var(--harbor);color:#fff}
+.who button{padding:6px 10px;border:2px solid transparent;background:transparent;opacity:.6;font-weight:600}
+.who button.on{opacity:1;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.tag{font:600 12px ui-monospace,Menlo,monospace;padding:4px 9px;border-radius:8px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.sp{flex:1}
+.back{padding:7px 12px;border-radius:10px;background:var(--soft);font-weight:600;font-size:13px}
+/* layout: rail + pane fill the viewport */
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr)}
+.rail{overflow:auto;border-right:1px solid var(--line);background:var(--card);padding:8px}
+.trow{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:10px;padding:9px 10px;margin-bottom:2px}
+.trow:hover{background:var(--soft);border-color:transparent}
+.trow.on{background:color-mix(in srgb,var(--acc) 12%,transparent);border-color:var(--acc)}
+.trow:active{transform:none}
+.trow .n{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 13px ui-monospace,Menlo,monospace}
+.trow .d{display:block;margin-top:3px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kind{font:800 10px ui-sans-serif,system-ui;padding:1px 6px;border-radius:6px}
+.kind.read{background:color-mix(in srgb,var(--avail) 18%,transparent);color:var(--avail)}
+.kind.write{background:color-mix(in srgb,var(--approved) 20%,transparent);color:var(--approved)}
+.pane{overflow:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.pane h2{margin:0;font:800 18px ui-monospace,Menlo,monospace;display:flex;align-items:center;gap:10px}
+.pane .desc{margin:0;color:var(--muted);max-width:90ch}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.params label{display:flex;flex-direction:column;gap:5px;font:700 12px ui-monospace,Menlo,monospace}
+.params label em{font:400 11px ui-sans-serif,system-ui;color:var(--muted);font-style:normal}
+.none{color:var(--muted);padding:12px;border-radius:10px;background:var(--soft)}
+.run{align-self:flex-start;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;padding:10px 18px}
+/* result: terminal theme, dark in both colour schemes (copied from dashboard) */
+.out{background:#0d1117;border:1px solid #30363d;color:#e6edf3;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.out .head{font:600 13px ui-monospace,Menlo,monospace;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.out .ok{color:#7ee787}.out .bad{color:#ff7b72}.out .dim{color:#8b949e}
+.out .lbl{color:#7ee787;font:700 12px ui-monospace,Menlo,monospace}
+.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.io > div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.out pre{margin:0;flex:1;background:#010409;border:1px solid #30363d;color:#c9d1d9;border-radius:8px;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+.jk{color:#79c0ff}.js{color:#7ee787}.jn{color:#ffa657}.jl{color:#ff7b72}
+</style>
+</head>
+<body data-np="bridge">
+<header class="top">
+  <div class="brand">Tools</div>
+  <div class="npt" id="np"><button data-v="bridge" class="on">Bridge</button><button data-v="harbor">Harbor</button></div>
+  <div class="who" id="role"></div>
+  <span class="tag" id="me" title="ASSISTANCE_IDENTITY"></span>
+  <span class="sp"></span>
+  <a class="back" href="/">Dashboard</a>
+</header>
+
+<main class="wrap">
+  <nav class="rail" id="tools"></nav>
+  <section class="pane">
+    <h2 id="tname"></h2>
+    <p class="desc" id="tdesc"></p>
+    <form class="params" id="form"></form>
+    <button class="run" id="run">Run</button>
+    <div id="last"></div>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const usd = (c) => (c / 100).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: c % 100 ? 2 : 0 });
+const uid = () => crypto.randomUUID();
+
+const ROLES = { cw: { label: "Case worker", face: "📝" }, pm: { label: "Manager", face: "🧑‍💼" }, fin: { label: "Finance", face: "🏦" } };
+const WRITES = { create_request: "cw", decide_request: "pm", record_payment: "fin" };
+const S = { np: "bridge", role: "cw", tools: [], tool: null, funds: [], reqs: [], parts: [] };
+const me = () => `${S.np}-${S.role}`;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+async function refresh() {
+  const s = await api(`/api/state?np=${S.np}&as=${me()}`);
+  S.funds = s.funds; S.reqs = s.requests; S.parts = s.participants;
+}
+function renderTop() {
+  document.body.dataset.np = S.np;
+  document.querySelectorAll("#np button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.np));
+  $("#role").innerHTML = Object.entries(ROLES).map(([k, r]) => `<button data-v="${k}" class="${k === S.role ? "on" : ""}">${r.face} ${r.label}</button>`).join("");
+  $("#me").textContent = me();
+}
+const partName = (id) => (S.parts.find((p) => p.id === id)?.name || id).replace(/^(Community Bridge|Harbor Help)\s+/, "");
+function optionsFor(key) {
+  if (key === "request_id") return [...S.reqs].sort((a, b) => b.created_at.localeCompare(a.created_at)).map((r) => [r.id, `${usd(r.amount_cents)} ${r.purpose} · ${r.state} · ${r.id.slice(0, 8)}`]);
+  if (key === "participant_id") return S.parts.map((p) => [p.id, `${partName(p.id)} (${p.id})`]);
+  if (key === "fund_id") return S.funds.map((f) => [f.id, `${f.name} (${f.id})`]);
+  return null;
+}
+function field(key, sch, required) {
+  const opts = optionsFor(key);
+  const en = sch.enum || sch.anyOf?.flatMap((x) => x.enum || []);
+  const hint = `${sch.type || (en ? "enum" : "")}${required ? "" : ", optional"}`;
+  let ctl;
+  if (opts) ctl = `<select name="${key}">${required ? "" : `<option value="">(none)</option>`}${opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}<option value="__custom">other ID…</option></select>`;
+  else if (en && en.length) ctl = `<select name="${key}">${required ? "" : `<option value="">(none)</option>`}${en.map((v) => `<option>${esc(v)}</option>`).join("")}</select>`;
+  else if (key === "operation_key") ctl = `<input name="${key}" value="${uid()}">`;
+  else if (sch.type === "integer" || sch.type === "number") ctl = `<input name="${key}" type="number" data-num="1" value="${key === "amount_cents" ? 30000 : 0}">`;
+  else ctl = `<input name="${key}" value="${key === "purpose" ? "Rent" : ""}">`;
+  return `<label title="${esc(sch.description || "")}">${esc(key)} <em>${esc(hint)}${key === "amount_cents" ? " · 30000 = $300" : ""}</em>${ctl}</label>`;
+}
+function renderTools() {
+  $("#tools").innerHTML = S.tools.map((t) => `<button class="trow ${t.name === S.tool ? "on" : ""}" data-v="${esc(t.name)}" title="${esc(t.description || "")}"><span class="n">${esc(t.name)}<span class="kind ${WRITES[t.name] ? "write" : "read"}">${WRITES[t.name] ? "WRITE" : "READ"}</span></span><span class="d">${esc((t.description || "").split("\n")[0])}</span></button>`).join("");
+}
+function renderForm() {
+  const t = S.tools.find((x) => x.name === S.tool);
+  const props = t?.inputSchema?.properties || {}, req = t?.inputSchema?.required || [];
+  $("#tname").innerHTML = t ? `${esc(t.name)}<span class="kind ${WRITES[t.name] ? "write" : "read"}">${WRITES[t.name] ? "WRITE" : "READ"}</span>` : "";
+  $("#tdesc").textContent = t?.description || "";
+  $("#form").innerHTML = Object.entries(props).map(([k, v]) => field(k, v, req.includes(k))).join("") || `<div class="none">No inputs</div>`;
+  $("#run").innerHTML = `Run ${esc(S.tool)} as ${esc(me())}`;
+}
+function readParams() {
+  const args = {};
+  $("#form").querySelectorAll("[name]").forEach((el) => { const v = el.value; if (v === "") return; args[el.name] = el.dataset.num ? Number(v) : v; });
+  return args;
+}
+function hl(json) {
+  return esc(json ?? "").replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g,
+    (m, str, colon, lit, num) => str ? (colon ? `<span class="jk">${str}</span>${colon}` : `<span class="js">${str}</span>`)
+      : lit ? `<span class="jl">${lit}</span>` : `<span class="jn">${num}</span>`);
+}
+function show(e) {
+  const input = e.jsonrpc ? e.jsonrpc : e.args;
+  $("#last").innerHTML = `<div class="out">
+    <div class="head"><span class="${e.ok ? "ok" : "bad"}">${e.ok ? "OK" : esc(e.code || "ERROR")}</span><span>${esc(e.tool)}</span><span class="dim">${esc(e.identity || e.conn)} · ${e.ms} ms${e.pid ? ` · pid ${esc(e.pid)}` : ""}</span></div>
+    ${e.ok ? "" : `<div class="bad">${esc(String(e.message || "").split("\n")[0].slice(0, 200))}</div>`}
+    <div class="io">
+      <div><span class="lbl">${e.jsonrpc ? "input · JSON-RPC" : "input"}</span><pre>${hl(JSON.stringify(input, null, 2))}</pre></div>
+      <div><span class="lbl">output</span><pre>${hl(JSON.stringify(e.raw, null, 2))}</pre></div>
+    </div></div>`;
+}
+function select(name) { S.tool = name; renderTools(); renderForm(); $("#last").innerHTML = ""; }
+
+$("#np").onclick = async (ev) => { const b = ev.target.closest("button"); if (!b) return; S.np = b.dataset.v; renderTop(); await refresh(); renderForm(); };
+$("#role").onclick = async (ev) => { const b = ev.target.closest("button"); if (!b) return; S.role = b.dataset.v; renderTop(); await refresh(); renderForm(); };
+$("#tools").onclick = (ev) => { const b = ev.target.closest(".trow"); if (b) select(b.dataset.v); };
+$("#form").onchange = (ev) => { if (ev.target.value === "__custom") { const i = document.createElement("input"); i.name = ev.target.name; i.placeholder = "paste any ID"; ev.target.replaceWith(i); i.focus(); } };
+$("#form").onsubmit = (ev) => ev.preventDefault();
+$("#run").onclick = async () => {
+  const b = $("#run"); b.disabled = true;
+  try {
+    const j = await api("/api/call", { identity: me(), tool: S.tool, args: readParams() });
+    show(j.entry);
+    await refresh(); renderForm();
+  } catch (e) { $("#last").innerHTML = `<div class="out"><div class="bad">${esc(e.message)}</div></div>`; }
+  finally { b.disabled = false; }
+};
+
+(async () => {
+  renderTop();
+  const t = await api("/api/tools");
+  S.tools = t.tools;
+  S.tool = S.tools[0]?.name || null;
+  await refresh();
+  renderTools(); renderForm();
+})();
+</script>
+</body>
+</html>

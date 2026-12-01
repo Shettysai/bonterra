@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emergency Assistance Demo</title>
+<style>
+:root{
+  --bg:#f5f6fa;--card:#fff;--ink:#121a30;--muted:#69728a;--line:#e4e7ef;--soft:#f0f2f7;
+  --blue:#2f5bea;--green:#17a06a;--amber:#ef9d16;--teal:#0b7a93;--red:#dc3d43;--purple:#8a3ffc;
+  --shadow:0 2px 6px rgba(18,26,48,.05),0 12px 32px rgba(18,26,48,.07);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#141b2e;--ink:#eaeef8;--muted:#99a3bb;--line:#263049;--soft:#1b2338;--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 18px;background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 20px 40px}
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top h1{font-size:17px;margin:0 auto 0 0;font-weight:700}
+.top h1 span{color:var(--muted);font-weight:500}
+.ghost-btn{background:transparent;border:1px solid var(--line);padding:7px 14px;font-size:13px}
+/* chapters */
+.chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.chap{background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);opacity:.55;transition:.3s}
+.chap.on{opacity:1;outline:2px solid var(--blue)}
+.chap b{display:block;font-size:13px}
+.dots{display:flex;gap:6px;margin-top:8px}
+.d{width:22px;height:8px;border-radius:4px;background:var(--line);cursor:pointer;padding:0}
+.d.done{background:var(--green)}.d.miss{background:var(--red)}.d.cur{outline:2px solid var(--blue);outline-offset:2px}
+@media (max-width:700px){.chapters{grid-template-columns:repeat(2,1fr)}}
+/* stage */
+.stage{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px}
+.head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.count{font-size:13px;color:var(--muted);font-weight:600}
+.head h2{font-size:28px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:16px;margin:6px 0 22px}
+.scene{display:grid;grid-template-columns:150px 1fr 250px;gap:26px;align-items:center;min-height:250px}
+@media (max-width:860px){.scene{grid-template-columns:1fr}}
+/* actors */
+.actors{display:flex;flex-direction:column;gap:14px}
+@media (max-width:860px){.actors{flex-direction:row;flex-wrap:wrap}}
+.actor{display:flex;align-items:center;gap:10px;opacity:.35;transition:.35s;position:relative}
+.actor.on{opacity:1}
+.face{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--soft);flex:none;transition:.35s}
+.actor.on .face{box-shadow:0 0 0 4px var(--c);transform:scale(1.08)}
+.actor b{font-size:13px;display:block}
+.actor small{font-size:11px;color:var(--muted)}
+.bubble{position:absolute;left:54px;top:-20px;background:var(--c);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;white-space:nowrap;animation:pop .45s}
+.bubble.bad{background:var(--red)}
+.sep{height:1px;background:var(--line);margin:2px 0}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}100%{transform:none;opacity:1}}
+/* track */
+.track{position:relative;height:200px;margin:0 30px}
+.line{position:absolute;left:0;right:0;top:120px;height:6px;border-radius:3px;background:var(--line)}
+.fill{position:absolute;left:0;top:120px;height:6px;border-radius:3px;background:var(--blue);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.station{position:absolute;top:110px;transform:translateX(-50%);text-align:center;width:110px}
+.ring{width:26px;height:26px;border-radius:50%;background:var(--card);border:5px solid var(--line);margin:0 auto 8px;transition:.4s}
+.station.reached .ring{border-color:var(--sc)}
+.station b{font-size:14px;display:block}
+.station small{font-size:11.5px;color:var(--muted)}
+.token{position:absolute;top:22px;transform:translateX(-50%);transition:left .9s cubic-bezier(.2,.8,.2,1);background:var(--card);border:2px solid var(--sc);border-radius:14px;padding:10px 16px;text-align:center;box-shadow:var(--shadow);min-width:96px}
+.token b{font-size:22px;display:block;letter-spacing:-.02em}
+.token small{font-size:12px;color:var(--muted)}
+.token.shake{animation:shake .5s}
+.token::after{content:"";position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--sc)}
+@keyframes shake{20%,60%{transform:translateX(calc(-50% - 9px))}40%,80%{transform:translateX(calc(-50% + 9px))}}
+.empty{position:absolute;inset:0 0 90px;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.wall{position:absolute;left:-34px;top:10px;bottom:10px;width:6px;border-radius:3px;background:repeating-linear-gradient(0deg,var(--purple),var(--purple) 8px,transparent 8px,transparent 14px)}
+/* race */
+.race{display:flex;flex-direction:column;gap:22px;padding:10px 20px}
+.lane{position:relative;height:80px}
+.lane .line,.lane .fill{top:52px}
+.lane .station{top:42px;width:90px}
+.lane .token{top:0;padding:6px 12px;min-width:84px}
+.lane .token b{font-size:17px}
+.tag{position:absolute;right:-10px;top:4px;font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;color:#fff;animation:pop .5s}
+/* fund */
+.fund{background:var(--soft);border-radius:18px;padding:18px}
+.fund .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.big{font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--green);line-height:1.1;margin-top:4px}
+.delta{display:inline-block;font-size:13px;font-weight:800;color:var(--red);margin-left:6px;animation:pop .6s;vertical-align:middle}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:14px 0 12px}
+.bar i{display:block;height:100%;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.rows div{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0}
+.rows span:first-child::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);margin-right:8px}
+.rows b{font-variant-numeric:tabular-nums}
+/* result */
+.result{display:flex;align-items:center;gap:16px;margin-top:22px;padding:16px 20px;border-radius:16px;background:var(--soft);min-height:76px}
+.result .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff;flex:none;background:var(--muted)}
+.result.ok .ic{background:var(--green)}.result.bad .ic{background:var(--red)}
+.result.ok{background:color-mix(in srgb,var(--green) 10%,var(--card))}
+.result.bad{background:color-mix(in srgb,var(--red) 9%,var(--card))}
+.result .txt{flex:1}
+.result .txt b{font-size:18px;display:block}
+.result .txt span{color:var(--muted)}
+.code{font:700 12px ui-monospace,Menlo,monospace;padding:3px 8px;border-radius:6px;background:var(--card);border:1px solid var(--line);margin-left:6px;vertical-align:middle;color:var(--ink)}
+.req{font-size:11px;font-weight:800;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);padding:3px 7px;border-radius:6px}
+.link{background:none;padding:4px 6px;color:var(--blue);font-size:13px;font-weight:600}
+pre{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--soft);font-size:12px;max-height:300px;overflow:auto}
+/* nav */
+.nav{display:flex;align-items:center;gap:10px;margin-top:20px}
+.nav .spacer{flex:1}
+.next{background:var(--blue);color:#fff;font-weight:700;padding:12px 28px;font-size:16px}
+.hint{font-size:12px;color:var(--muted)}
+/* log drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--card);box-shadow:-10px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .3s;z-index:10;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer header b{font-size:15px}
+.entries{overflow:auto;padding:10px}
+.e{border-radius:10px;border:1px solid var(--line);margin-bottom:6px;font-size:13px}
+.e summary{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer;list-style:none}
+.e summary::-webkit-details-marker{display:none}
+.e .who{font:600 11px ui-monospace,Menlo,monospace;color:var(--muted);min-width:78px}
+.e .tool{font:600 12.5px ui-monospace,Menlo,monospace;flex:1}
+.e .st{font-size:11px;font-weight:800;color:#fff;padding:2px 7px;border-radius:6px;background:var(--green)}
+.e.bad .st{background:var(--red)}
+.e pre{margin:0 10px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Emergency Assistance <span>· live MCP demo</span></h1>
+    <button class="ghost-btn" id="log-btn">MCP calls <span id="log-n">0</span></button>
+    <button class="ghost-btn" id="restart">Start over</button>
+  </div>
+
+  <div class="chapters" id="chapters"></div>
+
+  <div class="stage">
+    <div class="head"><span class="count" id="count"></span><h2 id="title"></h2></div>
+    <p class="sub" id="sub"></p>
+    <div class="scene">
+      <div class="actors" id="actors"></div>
+      <div id="track"></div>
+      <div class="fund" id="fund"></div>
+    </div>
+    <div class="result" id="result"></div>
+    <pre id="reply" hidden></pre>
+    <div class="nav">
+      <button id="back">← Back</button>
+      <span class="hint">Keyboard: ← →</span>
+      <span class="spacer"></span>
+      <button id="play">▶ Play all</button>
+      <button class="next" id="next">Next →</button>
+    </div>
+  </div>
+</div>
+
+<aside class="drawer" id="drawer">
+  <header><b>MCP calls to the real server</b><button class="ghost-btn" id="log-close">Close</button></header>
+  <div class="entries" id="entries"></div>
+</aside>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const usd = (c) => (c / 100).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const uid = () => crypto.randomUUID();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const ACTORS = {
+  cw:  { face: "📝", name: "Case worker", id: "bridge-cw", c: "var(--blue)" },
+  pm:  { face: "✅", name: "Manager", id: "bridge-pm", c: "var(--amber)" },
+  fin: { face: "💳", name: "Finance", id: "bridge-fin", c: "var(--teal)" },
+  harbor: { face: "🏢", name: "Other nonprofit", id: "harbor-cw", c: "var(--purple)" },
+  ghost:  { face: "👤", name: "Stranger", id: "bridge-admin", c: "var(--red)" },
+};
+const CHAPTERS = ["Ask", "Approve", "Pay", "Protect"];
+const P = { participant_id: "bridge-p1", fund_id: "bridge-general", purpose: "Rent", amount_cents: 30000 };
+
+const S = { key: null, id: null, i: -1, done: [], snaps: [], busy: false, playing: false, log: 0, prevFund: null };
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  (j.calls || []).filter((c) => !c.sync).forEach(addLog);
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const call = async (identity, tool, args) => (await api("/api/call", { identity, tool, args })).entry;
+
+const STEPS = [
+  { ch: 0, t: "Ask for $300", sub: "A case worker asks for rent money for a participant.", who: "cw", say: "Create $300", expect: "OK",
+    win: "Created", why: "It waits as Pending. No money is reserved yet.", req: ["R3"],
+    run: async () => { S.key = uid(); const e = await call("bridge-cw", "create_request", { ...P, operation_key: S.key }); if (e.ok) S.id = e.data.id; return [e]; } },
+  { ch: 0, t: "Network retry", sub: "The reply got lost, so the same request is sent again.", who: "cw", say: "Send again", expect: "OK",
+    win: "Same request returned", why: "Same key gives the same request. No duplicate.", req: ["R3"],
+    run: async () => [await call("bridge-cw", "create_request", { ...P, operation_key: S.key })] },
+  { ch: 0, t: "Same key, new amount", sub: "A buggy client reuses the key but asks for $350.", who: "cw", say: "Create $350", expect: "CONFLICT",
+    win: "Refused", why: "Same key, different details. The server will not guess.", req: ["R3"],
+    run: async () => [await call("bridge-cw", "create_request", { ...P, amount_cents: 35000, operation_key: S.key })] },
+  { ch: 1, t: "Wrong person approves", sub: "The case worker tries to approve their own request.", who: "cw", say: "Approve", expect: "FORBIDDEN",
+    win: "Not allowed", why: "Only managers approve. The server decides who you are.", req: ["R1", "R4"],
+    run: async () => [await call("bridge-cw", "decide_request", { request_id: S.id, decision: "approve" })] },
+  { ch: 1, t: "Pay too early", sub: "Finance tries to pay before anyone approved.", who: "fin", say: "Pay", expect: "INVALID_STATE",
+    win: "Wrong order", why: "Only approved requests can be paid.", req: ["R5"],
+    run: async () => [await call("bridge-fin", "record_payment", { request_id: S.id })] },
+  { ch: 1, t: "Manager approves", sub: "The program manager says yes.", who: "pm", say: "Approve", expect: "OK",
+    win: "Approved", why: "$300 is reserved. Available drops to $9,700.", req: ["R4", "R6"],
+    run: async () => [await call("bridge-pm", "decide_request", { request_id: S.id, decision: "approve" })] },
+  { ch: 1, t: "Approve twice", sub: "The manager clicks approve again.", who: "pm", say: "Approve", expect: "OK",
+    win: "Nothing changes", why: "Repeating a decision is harmless.", req: ["R4"],
+    run: async () => [await call("bridge-pm", "decide_request", { request_id: S.id, decision: "approve" })] },
+  { ch: 2, t: "Finance pays", sub: "Finance records the payment.", who: "fin", say: "Pay", expect: "OK",
+    win: "Paid", why: "Reserved becomes paid. Available stays $9,700.", req: ["R5", "R6"],
+    run: async () => [await call("bridge-fin", "record_payment", { request_id: S.id })] },
+  { ch: 2, t: "Pay twice", sub: "Finance retries the payment.", who: "fin", say: "Pay", expect: "OK",
+    win: "Same payment returned", why: "One request, one payment. Never twice.", req: ["R5"],
+    run: async () => [await call("bridge-fin", "record_payment", { request_id: S.id })] },
+  { ch: 3, t: "Another nonprofit looks", sub: "Harbor Help asks for Bridge's request.", who: "harbor", say: "Show me", expect: "NOT_FOUND",
+    win: "Not found", why: "Harbor cannot see Bridge's data, or even tell it exists.", req: ["R1", "R2"],
+    run: async () => [await call("harbor-cw", "get_request", { request_id: S.id }), await call("harbor-cw", "get_request", { request_id: uid() })] },
+  { ch: 3, t: "Stranger connects", sub: "Someone who is not on staff starts the server.", who: "ghost", say: "Let me in", expect: "STARTUP_REFUSED",
+    win: "Refused", why: "Unknown people get no tools at all.", req: ["R1"],
+    run: async () => [(await api("/api/probe", { identity: "bridge-admin" })).entry] },
+  { ch: 3, t: "Two approvals at once", sub: "Two managers approve two big requests at the same moment.", who: "pm", say: "Approve ×2", expect: "RACE",
+    win: "One approved, one refused", why: "Only one fits in the fund. No overspending.", req: ["R4", "R6"],
+    run: async () => { const r = await api("/api/race", { np: "bridge" }); S.race = r; return r.lanes || []; } },
+];
+
+function matched(step, entries) {
+  if (!entries.length) return false;
+  if (step.expect === "RACE") return entries.filter((e) => e.ok).length === 1 && entries.some((e) => e.code === "INSUFFICIENT_FUNDS");
+  const all = entries.every((e) => (e.ok ? "OK" : e.code) === step.expect);
+  return entries.length === 2 ? all && entries[0].message === entries[1].message : all;
+}
+
+async function snapshot() {
+  const s = await api("/api/state?np=bridge");
+  return { fund: s.funds.find((f) => f.id === "bridge-general"), requests: s.requests };
+}
+
+/* ---------- render ---------- */
+function renderChapters() {
+  $("#chapters").innerHTML = CHAPTERS.map((name, c) => {
+    const idx = STEPS.map((s, i) => [s, i]).filter(([s]) => s.ch === c);
+    const on = S.i >= 0 && STEPS[S.i].ch === c;
+    return `<div class="chap ${on ? "on" : ""}"><b>${c + 1}. ${name}</b><div class="dots">${idx.map(([, i]) =>
+      `<button class="d ${S.done[i] === true ? "done" : S.done[i] === false ? "miss" : ""} ${i === S.i ? "cur" : ""}" data-i="${i}" title="${esc(STEPS[i].t)}"></button>`).join("")}</div></div>`;
+  }).join("");
+}
+
+function renderActors(step, entries) {
+  const keys = ["cw", "pm", "fin"];
+  const extra = step && (step.who === "harbor" || step.who === "ghost") ? step.who : null;
+  const bad = entries && entries.some((e) => !e.ok);
+  const row = (k) => {
+    const a = ACTORS[k], on = step ? step.who === k : true;
+    return `<div class="actor ${on ? "on" : ""}" style="--c:${a.c}"><div class="face">${a.face}</div>
+      <div><b>${a.name}</b><small>${a.id}</small></div>
+      ${step && on ? `<span class="bubble ${bad && step.expect !== "RACE" ? "bad" : ""}">${esc(step.say)}</span>` : ""}</div>`;
+  };
+  $("#actors").innerHTML = keys.map(row).join("") + (extra ? `<div class="sep"></div>${row(extra)}` : "");
+}
+
+const POS = { Pending: 0, Approved: 50, Paid: 100 };
+const COLOR = { Pending: "var(--muted)", Approved: "var(--amber)", Paid: "var(--teal)", Rejected: "var(--red)" };
+function stations(state, h) {
+  const reachedIdx = state ? ["Pending", "Approved", "Paid"].indexOf(state) : -1;
+  return [["Pending", "waiting"], ["Approved", "money reserved"], ["Paid", "money sent"]].map(([n, d], k) =>
+    `<div class="station ${k <= reachedIdx ? "reached" : ""}" style="left:${k * 50}%;--sc:${COLOR[n]}"><div class="ring"></div><b>${n}</b>${h ? "" : `<small>${d}</small>`}</div>`).join("");
+}
+
+function renderTrack(step, snap, prevSnap, entries) {
+  if (step && step.expect === "RACE" && S.race?.lanes) return renderRace(snap);
+  const req = snap?.requests.find((r) => r.id === S.id);
+  const prevState = prevSnap?.requests.find((r) => r.id === S.id)?.state;
+  const bad = entries && entries.some((e) => !e.ok);
+  const wall = step && (step.who === "harbor" || step.who === "ghost");
+  const el = $("#track");
+  const from = prevState ?? req?.state;
+  el.innerHTML = `<div class="track">
+    <div class="line"></div><div class="fill" style="width:${from ? POS[from] : 0}%"></div>
+    ${stations(req?.state)}
+    ${req ? `<div class="token ${bad && !wall ? "shake" : ""}" style="left:${POS[from] ?? 0}%;--sc:${COLOR[req.state]}"><b>${usd(req.amount_cents)}</b><small>${esc(req.purpose)}</small></div>`
+          : `<div class="empty">No request yet</div>`}
+    ${wall ? `<div class="wall" title="Nonprofit boundary"></div>` : ""}
+  </div>`;
+  if (req) requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = el.querySelector(".token"), f = el.querySelector(".fill");
+    if (t) t.style.left = POS[req.state] + "%";
+    if (f) f.style.width = POS[req.state] + "%";
+  }));
+}
+
+function renderRace(snap) {
+  const r = S.race;
+  const lane = (e, label) => {
+    const won = e.ok;
+    return `<div class="lane"><div class="line"></div><div class="fill" data-w="${won ? 100 : 0}" style="width:0%;background:${won ? "var(--amber)" : "var(--red)"}"></div>
+      <div class="station reached" style="left:0%;--sc:var(--muted)"><div class="ring"></div><b>Pending</b></div>
+      <div class="station ${won ? "reached" : ""}" style="left:100%;--sc:var(--amber)"><div class="ring"></div><b>Approved</b></div>
+      <div class="token ${won ? "" : "shake"}" data-l="${won ? 100 : 0}" style="left:0%;--sc:${won ? "var(--amber)" : "var(--red)"}"><b>${usd(r.amount)}</b><small>${label}</small></div>
+      <span class="tag" style="background:${won ? "var(--green)" : "var(--red)"}">${won ? "✓ approved" : "✕ not enough money"}</span></div>`;
+  };
+  const el = $("#track");
+  el.innerHTML = `<div class="race">${lane(r.lanes[0], "Request A")}${lane(r.lanes[1], "Request B")}</div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el.querySelectorAll(".token[data-l]").forEach((t) => (t.style.left = t.dataset.l + "%"));
+    el.querySelectorAll(".fill[data-w]").forEach((f) => (f.style.width = f.dataset.w + "%"));
+  }));
+}
+
+function renderFund(snap, prevSnap) {
+  const f = snap?.fund;
+  if (!f) { $("#fund").innerHTML = ""; return; }
+  const p = prevSnap?.fund || f;
+  const w = (x) => (x / f.allocation_cents) * 100;
+  const d = f.available_cents - p.available_cents;
+  $("#fund").innerHTML = `<div class="lbl">Emergency fund · ${usd(f.allocation_cents)}</div>
+    <div class="big">${usd(f.available_cents)}${d ? `<span class="delta">${d < 0 ? "−" : "+"}${usd(Math.abs(d))}</span>` : ""}</div>
+    <div style="font-size:13px;color:var(--muted)">available</div>
+    <div class="bar">
+      <i data-w="${w(f.paid_cents)}" style="width:${w(p.paid_cents)}%;background:var(--teal)"></i>
+      <i data-w="${w(f.committed_cents)}" style="width:${w(p.committed_cents)}%;background:var(--amber)"></i>
+      <i data-w="${w(f.available_cents)}" style="width:${w(p.available_cents)}%;background:var(--green)"></i>
+    </div>
+    <div class="rows">
+      <div style="--k:var(--amber)"><span>Reserved</span><b>${usd(f.committed_cents)}</b></div>
+      <div style="--k:var(--teal)"><span>Paid</span><b>${usd(f.paid_cents)}</b></div>
+    </div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll("#fund .bar i").forEach((i) => (i.style.width = i.dataset.w + "%"))));
+}
+
+function renderResult(step, entries) {
+  const el = $("#result");
+  $("#reply").hidden = true;
+  if (!step) { el.className = "result"; el.innerHTML = `<div class="ic">👋</div><div class="txt"><b>Three people share one $10,000 fund.</b><span>Press Next to follow one request. Every step calls the real server.</span></div>`; return; }
+  if (!entries) { el.className = "result"; el.innerHTML = `<div class="ic">…</div><div class="txt"><b>Calling the server</b></div>`; return; }
+  const bad = step.expect !== "OK" && step.expect !== "RACE";
+  const code = bad ? entries.find((e) => !e.ok)?.code : null;
+  const ok = matched(step, entries);
+  el.className = `result ${bad ? "bad" : "ok"}`;
+  el.innerHTML = `<div class="ic">${bad ? "✕" : "✓"}</div>
+    <div class="txt"><b>${esc(step.win)}${code ? `<span class="code">${esc(code)}</span>` : ""}</b><span>${esc(step.why)}</span></div>
+    ${step.req.map((r) => `<span class="req">${r}</span>`).join(" ")}
+    ${ok ? "" : `<span class="code" style="color:var(--red)">unexpected</span>`}
+    <button class="link" id="reply-btn">Server reply</button>`;
+  $("#reply").textContent = JSON.stringify(entries.map((e) => ({ caller: e.conn, tool: e.tool, arguments: e.args, reply: e.raw })), null, 2);
+  $("#reply-btn").onclick = () => ($("#reply").hidden = !$("#reply").hidden);
+}
+
+function show(i) {
+  S.i = i;
+  const step = STEPS[i];
+  const snap = i < 0 ? S.base : S.snaps[i];
+  const prev = i <= 0 ? S.base : S.snaps[i - 1];
+  $("#count").textContent = i < 0 ? "Intro" : `Step ${i + 1} of ${STEPS.length}`;
+  $("#title").textContent = i < 0 ? "Meet the team" : step.t;
+  $("#sub").textContent = i < 0 ? "Each person can do exactly one job." : step.sub;
+  if (step?.expect === "RACE") S.race = S.snaps[i]?.race || S.race;
+  renderChapters();
+  renderActors(step, snap?.entries);
+  renderTrack(step, snap, i === 0 ? null : prev, snap?.entries);
+  renderFund(snap, prev);
+  renderResult(step, snap?.entries);
+  $("#back").disabled = i < 0 || S.busy;
+  $("#next").disabled = S.busy || i >= STEPS.length - 1 && !!S.snaps[i];
+}
+
+async function next() {
+  if (S.busy) return;
+  const i = S.i + 1;
+  if (i >= STEPS.length) return;
+  if (S.snaps[i]) return show(i);
+  S.busy = true;
+  S.i = i;
+  $("#count").textContent = `Step ${i + 1} of ${STEPS.length}`;
+  $("#title").textContent = STEPS[i].t;
+  $("#sub").textContent = STEPS[i].sub;
+  renderResult(STEPS[i], null);
+  renderChapters();
+  try {
+    const entries = await STEPS[i].run();
+    const snap = await snapshot();
+    S.snaps[i] = { ...snap, entries, race: STEPS[i].expect === "RACE" ? S.race : null };
+    S.done[i] = matched(STEPS[i], entries);
+  } catch (e) {
+    S.snaps[i] = { ...(S.snaps[i - 1] || S.base), entries: [{ ok: false, code: "ERROR", message: e.message, conn: "-", tool: "-", args: {}, raw: { error: e.message } }] };
+    S.done[i] = false;
+  }
+  S.busy = false;
+  show(i);
+}
+
+async function restart() {
+  S.playing = false;
+  S.busy = true;
+  await api("/api/reset", {});
+  Object.assign(S, { key: null, id: null, done: [], snaps: [], race: null, busy: false });
+  S.base = { ...(await snapshot()), entries: null };
+  show(-1);
+}
+
+async function playAll() {
+  if (S.playing) { S.playing = false; $("#play").textContent = "▶ Play all"; return; }
+  S.playing = true; $("#play").textContent = "⏸ Pause";
+  while (S.playing && S.i < STEPS.length - 1) { await next(); await sleep(2600); }
+  S.playing = false; $("#play").textContent = "▶ Play all";
+}
+
+function addLog(e) {
+  S.log++; $("#log-n").textContent = S.log;
+  const d = document.createElement("details");
+  d.className = `e ${e.ok ? "" : "bad"}`;
+  d.innerHTML = `<summary><span class="who">${esc(e.conn)}</span><span class="tool">${esc(e.tool)}</span><span class="st">${e.ok ? "OK" : esc(e.code)}</span></summary>
+    <pre>${esc(JSON.stringify({ arguments: e.args, reply: e.raw }, null, 2))}</pre>`;
+  $("#entries").prepend(d);
+}
+
+$("#next").onclick = next;
+$("#back").onclick = () => S.i >= 0 && show(S.i - 1);
+$("#play").onclick = playAll;
+$("#restart").onclick = restart;
+$("#log-btn").onclick = () => $("#drawer").classList.toggle("open");
+$("#log-close").onclick = () => $("#drawer").classList.remove("open");
+$("#chapters").onclick = (ev) => {
+  const b = ev.target.closest(".d"); if (!b) return;
+  const i = Number(b.dataset.i);
+  if (S.snaps[i]) show(i); else if (i === S.i + 1 || (S.snaps[S.i] && i === S.snaps.length)) next();
+};
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "ArrowRight") next();
+  if (ev.key === "ArrowLeft" && S.i >= 0) show(S.i - 1);
+});
+restart();
+</script>
+</body>
+</html>
